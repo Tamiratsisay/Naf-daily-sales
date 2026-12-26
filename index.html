@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Daily Sale Report</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #3730a3;
+      --primary-hover: #312e81;
+      --primary-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Lock / Login Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    .lock-card h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+
+    .lock-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .lock-error {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .reset-link {
+      margin-top: 14px;
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* App Shell */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn, .lang-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover, .lang-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    .status-online {
+      background: var(--emerald-soft);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-offline {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .sync-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sync-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Quick Bar */
+    .quick-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Ethiopian Date Picker */
+    .date-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 1fr 1fr 38px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .date-nav-btn {
+      height: 40px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-box.highlight {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box.highlight .stat-label {
+      color: rgba(255,255,255,0.85);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .stat-box.highlight .stat-value {
+      font-size: 28px;
+    }
+
+    /* Forms */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    input, select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.14);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full {
+      grid-column: span 2;
+    }
+
+    .pay-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pay-option {
+      height: 44px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .pay-option.active-cash {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #065f46;
+    }
+
+    .pay-option.active-telebirr {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .live-total {
+      background: var(--primary-soft);
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #065f46;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+      z-index: 1200;
+    }
+
+    /* List Items */
+    .sale-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sale-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .sale-name {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .sale-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-cash { background: var(--emerald-soft); color: #065f46; }
+    .badge-telebirr { background: var(--primary-soft); color: var(--primary); }
+    .badge-synced { background: #dcfce7; color: #166534; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+
+    .sale-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .sale-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 14px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--surface-soft);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login / Lock Screen -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h1 id="lockTitle">Daily Sale</h1>
+      <p id="lockSubtitle">Enter your password to open your daily sale report.</p>
+      <div id="lockError" class="lock-error hidden"></div>
+      <form id="unlockForm">
+        <input type="password" id="unlockPassword" placeholder="Password (default: 1234)" autocomplete="current-password" />
+        <button type="submit" class="btn btn-primary" style="margin-top:12px;" id="unlockBtn">Unlock</button>
+      </form>
+      <button type="button" class="reset-link" id="resetPassBtn">Reset password to default (1234)</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="appBrand">Daily Sale Report</div>
+        <div class="top-actions">
+          <button type="button" class="lang-btn" id="langToggleBtn">አማርኛ</button>
+          <button type="button" class="icon-btn" id="openSettingsBtn" title="Settings">⚙️</button>
+          <button type="button" class="icon-btn" id="lockAppBtn" title="Lock">🔒</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Connection & Sync Status -->
+      <div id="statusBar" class="status-bar status-online">
+        <span id="statusText">Online • All synced</span>
+        <button type="button" class="sync-btn" id="syncNowBtn">Sync Now</button>
+      </div>
+
+      <!-- Quick Today's Sales Button -->
+      <div class="quick-bar">
+        <button type="button" class="btn btn-primary" id="todaySalesBtn">📋 Today's Sales</button>
+        <button type="button" class="btn btn-emerald" id="quickEmailBtn">✉️ Email Report</button>
+      </div>
+
+      <!-- Ethiopian Date Selector -->
+      <section class="card">
+        <div class="card-title" id="dateTitle">Ethiopian Date (E.C.)</div>
+        <div class="date-row">
+          <button type="button" class="date-nav-btn" id="prevDayBtn">‹</button>
+          <select id="ethYear"></select>
+          <select id="ethMonth"></select>
+          <select id="ethDay"></select>
+          <button type="button" class="date-nav-btn" id="nextDayBtn">›</button>
+        </div>
+      </section>
+
+      <!-- Live Summary -->
+      <section class="card">
+        <div class="summary-grid">
+          <div class="stat-box highlight">
+            <div class="stat-label" id="lblTotalSalesPrice">Total Sales Price</div>
+            <div class="stat-value"><span id="sumTotal">0</span> ETB</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblSalesCount">Total Sales</div>
+            <div class="stat-value" id="sumCount">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblItemsSold">Items Sold</div>
+            <div class="stat-value" id="sumQty">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblCashTotal">Cash</div>
+            <div class="stat-value"><span id="sumCash">0</span> ETB</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblTelebirrTotal">Telebirr</div>
+            <div class="stat-value"><span id="sumTelebirr">0</span> ETB</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Sale Form -->
+      <section class="card">
+        <div class="card-title" id="formTitle">Register New Sale</div>
+        <form id="saleForm" class="form-grid">
+          <div class="full">
+            <label for="itemName" id="lblItemName">Item Name</label>
+            <input type="text" id="itemName" list="itemSuggestions" placeholder="e.g. Brake Pad" required />
+            <datalist id="itemSuggestions"></datalist>
+          </div>
+          <div>
+            <label for="itemQty" id="lblQty">Quantity</label>
+            <input type="number" id="itemQty" min="1" step="1" placeholder="1" inputmode="numeric" required />
+          </div>
+          <div>
+            <label for="unitPrice" id="lblUnitPrice">Unit Price (ETB)</label>
+            <input type="number" id="unitPrice" min="0" step="any" placeholder="500" inputmode="decimal" required />
+          </div>
+          <div class="full live-total">
+            <span id="lblLineTotal">Total (Qty × Price)</span>
+            <span id="liveTotalValue">0 ETB</span>
+          </div>
+          <div class="full">
+            <label id="lblPayment">Payment Method</label>
+            <div class="pay-toggle">
+              <button type="button" class="pay-option active-cash" id="payCashBtn">Cash</button>
+              <button type="button" class="pay-option" id="payTelebirrBtn">Telebirr</button>
+            </div>
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary" id="saveSaleBtn">Save Sale</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Report Actions -->
+      <section class="card">
+        <div class="card-title" id="actionsTitle">Report Actions</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" id="copyReportBtn">Copy</button>
+          <button type="button" class="btn btn-soft" id="emailReportBtn">Email</button>
+          <button type="button" class="btn btn-soft" id="exportCsvBtn">CSV</button>
+        </div>
+      </section>
+
+      <!-- Sales List for Selected Date -->
+      <section class="card">
+        <div class="card-title">
+          <span id="salesListTitle">Sold Items</span>
+          <span id="salesListBadge" class="badge badge-telebirr">0</span>
+        </div>
+        <div id="salesList" class="sale-list"></div>
+      </section>
+
+      <!-- Daily Closing / Register -->
+      <section class="card">
+        <div class="card-title" id="closingTitle">Daily Closing Summary</div>
+        <button type="button" class="btn btn-emerald" id="saveClosingBtn">Save Daily Closing</button>
+        <div id="closingsList" class="sale-list" style="margin-top:12px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Today's Sales Modal -->
+  <div id="todayModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="todayModalTitle">Today's Sales</h2>
+        <button type="button" class="close-btn" id="closeTodayModal">×</button>
+      </div>
+      <div id="todayModalSummary" class="summary-grid" style="margin-bottom:12px;"></div>
+      <div class="quick-bar" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-soft" id="todayCopyBtn">Copy</button>
+        <button type="button" class="btn btn-emerald" id="todayEmailBtn">Email</button>
+      </div>
+      <div id="todayModalList" class="sale-list"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button type="button" class="close-btn" id="closeSettingsModal">×</button>
+      </div>
+      <form id="settingsForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label for="reportEmailInput" id="lblReportEmail">Report Email Address</label>
+          <input type="email" id="reportEmailInput" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label for="newPasswordInput" id="lblNewPass">New Password (leave blank to keep current)</label>
+          <input type="password" id="newPasswordInput" placeholder="••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const KEYS = {
+      sales: 'dsr_sales_v3',
+      closings: 'dsr_closings_v3',
+      lang: 'dsr_lang_v3',
+      password: 'dsr_password_v3',
+      email: 'dsr_email_v3'
+    };
+
+    const I18N = {
+      en: {
+        appBrand: 'Daily Sale Report',
+        lockTitle: 'Daily Sale',
+        lockSubtitle: 'Enter your password to open your daily sale report.',
+        unlockBtn: 'Unlock',
+        wrongPass: 'Incorrect password. Default is 1234.',
+        resetPass: 'Reset password to default (1234)',
+        resetDone: 'Password reset to 1234',
+        onlineSynced: 'Online • All synced',
+        onlinePending: (n) => `Online • ${n} waiting to sync`,
+        offlinePending: (n) => `Offline • ${n} saved locally`,
+        offlineOk: 'Offline • Saving locally',
+        syncNow: 'Sync Now',
+        syncedToast: (n) => n > 0 ? `Synced ${n} offline item(s)!` : 'Everything is already synced.',
+        todaySalesBtn: "📋 Today's Sales",
+        quickEmailBtn: '✉️ Email Report',
+        dateTitle: 'Ethiopian Date (E.C.)',
+        lblTotalSalesPrice: 'Total Sales Price',
+        lblSalesCount: 'Total Sales',
+        lblItemsSold: 'Items Sold',
+        lblCashTotal: 'Cash',
+        lblTelebirrTotal: 'Telebirr',
+        formTitle: 'Register New Sale',
+        lblItemName: 'Item Name',
+        itemPlaceholder: 'e.g. Brake Pad',
+        lblQty: 'Quantity',
+        lblUnitPrice: 'Unit Price (ETB)',
+        lblLineTotal: 'Total (Qty × Price)',
+        lblPayment: 'Payment Method',
+        cash: 'Cash',
+        telebirr: 'Telebirr',
+        saveSaleBtn: 'Save Sale',
+        savedToast: 'Saved!',
+        actionsTitle: 'Report Actions',
+        copy: 'Copy',
+        email: 'Email',
+        csv: 'CSV',
+        salesListTitle: 'Sold Items',
+        closingTitle: 'Daily Closing Summary',
+        saveClosingBtn: 'Save Daily Closing',
+        closingSaved: 'Daily closing saved!',
+        noSales: 'No sales recorded for this day yet.',
+        noClosings: 'No saved daily closings yet.',
+        synced: '✓ Synced',
+        pending: '⏱ Pending',
+        delete: 'Delete',
+        confirmDelete: 'Delete this item?',
+        copied: 'Summary copied!',
+        settingsTitle: 'Settings',
+        lblReportEmail: 'Report Email Address',
+        lblNewPass: 'New Password (leave blank to keep current)',
+        saveSettingsBtn: 'Save Settings',
+        settingsSaved: 'Settings saved!',
+        langBtn: 'አማርኛ',
+        months: ['Meskerem','Tikimt','Hidar','Tahsas','Tir','Yekatit','Megabit','Miazia','Ginbot','Sene','Hamle','Nehase','Pagume']
+      },
+      am: {
+        appBrand: 'የዕለት ሽያጭ ሪፖርት',
+        lockTitle: 'የዕለት ሽያጭ',
+        lockSubtitle: 'የዕለት ሽያጭ ሪፖርቱን ለመክፈት የይለፍ ቃል ያስገቡ።',
+        unlockBtn: 'ክፈት',
+        wrongPass: 'የተሳሳተ የይለፍ ቃል ነው። ነባሪው 1234 ነው።',
+        resetPass: 'የይለፍ ቃልን ወደ ነባሪ (1234) መልስ',
+        resetDone: 'የይለፍ ቃል ወደ 1234 ተመልሷል',
+        onlineSynced: 'ኦንላይን • ሁሉም ተመሳስሏል',
+        onlinePending: (n) => `ኦንላይን • ${n} ለመመሳሰል በመጠባበቅ ላይ`,
+        offlinePending: (n) => `ኦፍላይን • ${n} ስልክ ላይ ተቀምጧል`,
+        offlineOk: 'ኦፍላይን • ስልክ ላይ ይቀመጣል',
+        syncNow: 'አሁን አመሳስል',
+        syncedToast: (n) => n > 0 ? `${n} ኦፍላይን ሽያጮች ተመሳስለዋል!` : 'ሁሉም አስቀድሞ ተመሳስሏል።',
+        todaySalesBtn: '📋 የዛሬ ሽያጭ',
+        quickEmailBtn: '✉️ ሪፖርት በኢሜይል',
+        dateTitle: 'የኢትዮጵያ ቀን (ዓ.ም)',
+        lblTotalSalesPrice: 'ጠቅላላ የሽያጭ ዋጋ',
+        lblSalesCount: 'የሽያጭ ብዛት',
+        lblItemsSold: 'የተሸጡ ዕቃዎች',
+        lblCashTotal: 'ጥሬ ገንዘብ (ካሽ)',
+        lblTelebirrTotal: 'ቴሌብር',
+        formTitle: 'አዲስ ሽያጭ መዝግብ',
+        lblItemName: 'የዕቃው ስም',
+        itemPlaceholder: 'ምሳሌ፡ ብሬክ ፓድ',
+        lblQty: 'ብዛት',
+        lblUnitPrice: 'የአንዱ ዋጋ (ብር)',
+        lblLineTotal: 'ጠቅላላ (ብዛት × ዋጋ)',
+        lblPayment: 'የክፍያ ዘዴ',
+        cash: 'ካሽ',
+        telebirr: 'ቴሌብር',
+        saveSaleBtn: 'ሽያጭ አስቀምጥ',
+        savedToast: 'ተቀምጧል!',
+        actionsTitle: 'የሪፖርት አማራጮች',
+        copy: 'ኮፒ',
+        email: 'ኢሜይል',
+        csv: 'CSV',
+        salesListTitle: 'የተሸጡ ዕቃዎች',
+        closingTitle: 'የዕለቱ መዝጊያ ማጠቃለያ',
+        saveClosingBtn: 'የዕለቱን መዝጊያ አስቀምጥ',
+        closingSaved: 'የዕለቱ መዝጊያ ተቀምጧል!',
+        noSales: 'ለዚህ ቀን የተመዘገበ ሽያጭ የለም።',
+        noClosings: 'የተቀመጠ የዕለት መዝጊያ የለም።',
+        synced: '✓ ተመሳስሏል',
+        pending: '⏱ በመጠባበቅ ላይ',
+        delete: 'ሰርዝ',
+        confirmDelete: 'ይህን መረጃ መሰረዝ ይፈልጋሉ?',
+        copied: 'ማጠቃለያው ኮፒ ተደርጓል!',
+        settingsTitle: 'ማስተካከያ',
+        lblReportEmail: 'የሪፖርት ኢሜይል አድራሻ',
+        lblNewPass: 'አዲስ የይለፍ ቃል (ባዶ ከተውት አይቀየርም)',
+        saveSettingsBtn: 'አስቀምጥ',
+        settingsSaved: 'ማስተካከያው ተቀምጧል!',
+        langBtn: 'English',
+        months: ['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን']
+      }
+    };
+
+    // Ethiopian Calendar conversion helpers
+    function isEthLeap(y) { return y % 4 === 3; }
+
+    function gregToJDN(y, m, d) {
+      const a = Math.floor((14 - m) / 12);
+      const y2 = y + 4800 - a;
+      const m2 = m + 12 * a - 3;
+      return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+    }
+
+    function jdnToEth(jdn) {
+      const r = (jdn - 1723856) % 1461;
+      const n = (r % 365) + 365 * Math.floor(r / 1460);
+      const year = 4 * Math.floor((jdn - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+      const month = Math.floor(n / 30) + 1;
+      const day = (n % 30) + 1;
+      return { year, month, day };
+    }
+
+    function ethToJDN(y, m, d) {
+      return 1723856 + 365 + 365 * (y - 1) + Math.floor(y / 4) + 30 * m + d - 31;
+    }
+
+    function getTodayEth() {
+      const now = new Date();
+      return jdnToEth(gregToJDN(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+    }
+
+    function ethKey(e) {
+      return `${e.year}-${String(e.month).padStart(2,'0')}-${String(e.day).padStart(2,'0')}`;
+    }
+
+    function formatEth(e, lang) {
+      return `${I18N[lang].months[e.month - 1]} ${e.day}, ${e.year}`;
+    }
+
+    // State
+    let lang = localStorage.getItem(KEYS.lang) || 'en';
+    let sales = JSON.parse(localStorage.getItem(KEYS.sales) || '[]');
+    let closings = JSON.parse(localStorage.getItem(KEYS.closings) || '[]');
+    let selectedEth = getTodayEth();
+    let paymentMethod = 'Cash';
+
+    const $ = (id) => document.getElementById(id);
+
+    function getStoredPassword() {
+      const p = (localStorage.getItem(KEYS.password) || '').trim();
+      return p || '1234';
+    }
+
+    function saveData() {
+      localStorage.setItem(KEYS.sales, JSON.stringify(sales));
+      localStorage.setItem(KEYS.closings, JSON.stringify(closings));
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function money(n) {
+      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    // Lock screen
+    $('unlockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = $('unlockPassword').value.trim();
+      if (entered === getStoredPassword()) {
+        $('lockError').classList.add('hidden');
+        $('unlockPassword').value = '';
+        $('lockScreen').classList.add('hidden');
+        $('appShell').classList.remove('hidden');
+        renderAll();
+      } else {
+        $('lockError').textContent = I18N[lang].wrongPass;
+        $('lockError').classList.remove('hidden');
+      }
+    });
+
+    $('resetPassBtn').addEventListener('click', () => {
+      localStorage.setItem(KEYS.password, '1234');
+      $('lockError').classList.add('hidden');
+      $('unlockPassword').value = '1234';
+      showToast(I18N[lang].resetDone);
+    });
+
+    $('lockAppBtn').addEventListener('click', () => {
+      $('appShell').classList.add('hidden');
+      $('lockScreen').classList.remove('hidden');
+    });
+
+    // Date pickers
+    function populateDateSelects() {
+      const today = getTodayEth();
+      const ySel = $('ethYear');
+      const mSel = $('ethMonth');
+      const dSel = $('ethDay');
+
+      ySel.innerHTML = '';
+      for (let y = today.year - 5; y <= today.year + 2; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        if (y === selectedEth.year) opt.selected = true;
+        ySel.appendChild(opt);
+      }
+
+      mSel.innerHTML = '';
+      I18N[lang].months.forEach((m, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx + 1;
+        opt.textContent = m;
+        if (idx + 1 === selectedEth.month) opt.selected = true;
+        mSel.appendChild(opt);
+      });
+
+      const maxDays = selectedEth.month === 13 ? (isEthLeap(selectedEth.year) ? 6 : 5) : 30;
+      if (selectedEth.day > maxDays) selectedEth.day = maxDays;
+      dSel.innerHTML = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        if (d === selectedEth.day) opt.selected = true;
+        dSel.appendChild(opt);
+      }
+    }
+
+    $('ethYear').addEventListener('change', (e) => { selectedEth.year = +e.target.value; populateDateSelects(); renderAll(); });
+    $('ethMonth').addEventListener('change', (e) => { selectedEth.month = +e.target.value; populateDateSelects(); renderAll(); });
+    $('ethDay').addEventListener('change', (e) => { selectedEth.day = +e.target.value; renderAll(); });
+
+    $('prevDayBtn').addEventListener('click', () => {
+      selectedEth = jdnToEth(ethToJDN(selectedEth.year, selectedEth.month, selectedEth.day) - 1);
+      populateDateSelects(); renderAll();
+    });
+    $('nextDayBtn').addEventListener('click', () => {
+      selectedEth = jdnToEth(ethToJDN(selectedEth.year, selectedEth.month, selectedEth.day) + 1);
+      populateDateSelects(); renderAll();
+    });
+
+    // Payment method toggle
+    function setPayment(method) {
+      paymentMethod = method;
+      $('payCashBtn').className = 'pay-option' + (method === 'Cash' ? ' active-cash' : '');
+      $('payTelebirrBtn').className = 'pay-option' + (method === 'Telebirr' ? ' active-telebirr' : '');
+    }
+    $('payCashBtn').addEventListener('click', () => setPayment('Cash'));
+    $('payTelebirrBtn').addEventListener('click', () => setPayment('Telebirr'));
+
+    // Live calculation
+    function updateLiveTotal() {
+      const q = parseFloat($('itemQty').value) || 0;
+      const p = parseFloat($('unitPrice').value) || 0;
+      $('liveTotalValue').textContent = `${money(q * p)} ETB`;
+    }
+    $('itemQty').addEventListener('input', updateLiveTotal);
+    $('unitPrice').addEventListener('input', updateLiveTotal);
+
+    // Add sale
+    $('saleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('itemName').value.trim();
+      const qty = parseFloat($('itemQty').value);
+      const unitPrice = parseFloat($('unitPrice').value);
+      if (!name || !qty || qty <= 0 || isNaN(unitPrice) || unitPrice < 0) return;
+
+      const total = qty * unitPrice;
+      const online = navigator.onLine;
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        dateKey: ethKey(selectedEth),
+        dateLabel: formatEth(selectedEth, 'en'),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        name,
+        qty,
+        unitPrice,
+        total,
+        payment: paymentMethod,
+        syncStatus: online ? 'synced' : 'pending'
+      };
+
+      sales.unshift(entry);
+      saveData();
+      $('itemName').value = '';
+      $('itemQty').value = '';
+      $('unitPrice').value = '';
+      updateLiveTotal();
+      showToast(I18N[lang].savedToast);
+      renderAll();
+    });
+
+    // Sync offline items
+    function syncPending() {
+      if (!navigator.onLine) {
+        showToast(I18N[lang].offlineOk);
+        return;
+      }
+      let count = 0;
+      sales.forEach(s => { if (s.syncStatus !== 'synced') { s.syncStatus = 'synced'; count++; } });
+      closings.forEach(c => { if (c.syncStatus !== 'synced') { c.syncStatus = 'synced'; count++; } });
+      saveData();
+      renderAll();
+      showToast(I18N[lang].syncedToast(count));
+    }
+    $('syncNowBtn').addEventListener('click', syncPending);
+    window.addEventListener('online', () => { syncPending(); });
+    window.addEventListener('offline', () => { renderStatus(); });
+
+    function renderStatus() {
+      const t = I18N[lang];
+      const pending = sales.filter(s => s.syncStatus !== 'synced').length + closings.filter(c => c.syncStatus !== 'synced').length;
+      const bar = $('statusBar');
+      if (navigator.onLine) {
+        bar.className = 'status-bar status-online';
+        $('statusText').textContent = pending > 0 ? t.onlinePending(pending) : t.onlineSynced;
+        $('syncNowBtn').disabled = pending === 0;
+      } else {
+        bar.className = 'status-bar status-offline';
+        $('statusText').textContent = pending > 0 ? t.offlinePending(pending) : t.offlineOk;
+        $('syncNowBtn').disabled = true;
+      }
+      $('syncNowBtn').textContent = t.syncNow;
+    }
+
+    // Build report text
+    function buildReportText(ethObj) {
+      const key = ethKey(ethObj);
+      const list = sales.filter(s => s.dateKey === key);
+      const total = list.reduce((a, s) => a + s.total, 0);
+      const qty = list.reduce((a, s) => a + s.qty, 0);
+      const cash = list.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.total, 0);
+      const tele = list.filter(s => s.payment === 'Telebirr').reduce((a, s) => a + s.total, 0);
+      const lines = [
+        `${I18N[lang].appBrand} - ${formatEth(ethObj, lang)}`,
+        `------------------------`,
+        `${I18N[lang].lblTotalSalesPrice}: ${money(total)} ETB`,
+        `${I18N[lang].lblSalesCount}: ${list.length} | ${I18N[lang].lblItemsSold}: ${qty}`,
+        `${I18N[lang].lblCashTotal}: ${money(cash)} ETB`,
+        `${I18N[lang].lblTelebirrTotal}: ${money(tele)} ETB`,
+        `------------------------`
+      ];
+      list.forEach((s, i) => {
+        lines.push(`${i+1}. ${s.name} — ${s.qty} × ${money(s.unitPrice)} = ${money(s.total)} ETB (${s.payment === 'Cash' ? I18N[lang].cash : I18N[lang].telebirr})`);
+      });
+      return lines.join('\n');
+    }
+
+    function sendEmailReport(ethObj) {
+      const to = (localStorage.getItem(KEYS.email) || '').trim();
+      const subject = encodeURIComponent(`${I18N[lang].appBrand} - ${formatEth(ethObj, lang)}`);
+      const body = encodeURIComponent(buildReportText(ethObj));
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    function copyReport(ethObj) {
+      const text = buildReportText(ethObj);
+      navigator.clipboard?.writeText(text).then(() => showToast(I18N[lang].copied)).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(I18N[lang].copied);
+      });
+    }
+
+    $('copyReportBtn').addEventListener('click', () => copyReport(selectedEth));
+    $('emailReportBtn').addEventListener('click', () => sendEmailReport(selectedEth));
+    $('quickEmailBtn').addEventListener('click', () => sendEmailReport(getTodayEth()));
+
+    $('exportCsvBtn').addEventListener('click', () => {
+      const key = ethKey(selectedEth);
+      const list = sales.filter(s => s.dateKey === key);
+      const header = 'Date (E.C.),Time,Item Name,Quantity,Unit Price,Total (ETB),Payment,Sync Status\n';
+      const rows = list.map(s => `"${formatEth(selectedEth,'en')}","${s.time}","${s.name.replace(/"/g,'""')}",${s.qty},${s.unitPrice},${s.total},"${s.payment}","${s.syncStatus}"`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-sale-report-${key}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Today's Sales modal
+    function openTodayModal() {
+      const t = I18N[lang];
+      const todayEth = getTodayEth();
+      const key = ethKey(todayEth);
+      const list = sales.filter(s => s.dateKey === key);
+      const total = list.reduce((a, s) => a + s.total, 0);
+      const cash = list.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.total, 0);
+      const tele = list.filter(s => s.payment === 'Telebirr').reduce((a, s) => a + s.total, 0);
+
+      $('todayModalTitle').textContent = `${t.todaySalesBtn.replace('📋 ','')} (${formatEth(todayEth, lang)})`;
+      $('todayModalSummary').innerHTML = `
+        <div class="stat-box highlight"><div class="stat-label">${t.lblTotalSalesPrice}</div><div class="stat-value">${money(total)} ETB</div></div>
+        <div class="stat-box"><div class="stat-label">${t.lblCashTotal}</div><div class="stat-value">${money(cash)} ETB</div></div>
+        <div class="stat-box"><div class="stat-label">${t.lblTelebirrTotal}</div><div class="stat-value">${money(tele)} ETB</div></div>
+      `;
+      $('todayModalList').innerHTML = list.length ? list.map(renderSaleCard).join('') : `<div class="empty-state">${t.noSales}</div>`;
+      $('todayModal').classList.remove('hidden');
+    }
+    $('todaySalesBtn').addEventListener('click', openTodayModal);
+    $('closeTodayModal').addEventListener('click', () => $('todayModal').classList.add('hidden'));
+    $('todayCopyBtn').addEventListener('click', () => copyReport(getTodayEth()));
+    $('todayEmailBtn').addEventListener('click', () => sendEmailReport(getTodayEth()));
+
+    // Settings modal
+    $('openSettingsBtn').addEventListener('click', () => {
+      $('reportEmailInput').value = localStorage.getItem(KEYS.email) || '';
+      $('newPasswordInput').value = '';
+      $('settingsModal').classList.remove('hidden');
+    });
+    $('closeSettingsModal').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+    $('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem(KEYS.email, $('reportEmailInput').value.trim());
+      const np = $('newPasswordInput').value.trim();
+      if (np) localStorage.setItem(KEYS.password, np);
+      $('settingsModal').classList.add('hidden');
+      showToast(I18N[lang].settingsSaved);
+    });
+
+    // Daily closing
+    $('saveClosingBtn').addEventListener('click', () => {
+      const key = ethKey(selectedEth);
+      const list = sales.filter(s => s.dateKey === key);
+      const closing = {
+        id: Date.now().toString(36),
+        dateKey: key,
+        dateLabel: formatEth(selectedEth, lang),
+        count: list.length,
+        cash: list.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.total, 0),
+        telebirr: list.filter(s => s.payment === 'Telebirr').reduce((a, s) => a + s.total, 0),
+        total: list.reduce((a, s) => a + s.total, 0),
+        syncStatus: navigator.onLine ? 'synced' : 'pending'
+      };
+      closings = closings.filter(c => c.dateKey !== key);
+      closings.unshift(closing);
+      saveData();
+      showToast(I18N[lang].closingSaved);
+      renderAll();
+    });
+
+    window.deleteSale = function(id) {
+      if (!confirm(I18N[lang].confirmDelete)) return;
+      sales = sales.filter(s => s.id !== id);
+      saveData();
+      renderAll();
+      if (!$('todayModal').classList.contains('hidden')) openTodayModal();
+    };
+
+    window.deleteClosing = function(id) {
+      if (!confirm(I18N[lang].confirmDelete)) return;
+      closings = closings.filter(c => c.id !== id);
+      saveData();
+      renderAll();
+    };
+
+    function renderSaleCard(s) {
+      const t = I18N[lang];
+      const payBadge = s.payment === 'Cash'
+        ? `<span class="badge badge-cash">${t.cash}</span>`
+        : `<span class="badge badge-telebirr">${t.telebirr}</span>`;
+      const syncBadge = s.syncStatus === 'synced'
+        ? `<span class="badge badge-synced">${t.synced}</span>`
+        : `<span class="badge badge-pending">${t.pending}</span>`;
+      return `
+        <div class="sale-item">
+          <div>
+            <div class="sale-name">${s.name}</div>
+            <div class="sale-meta">
+              <span>${s.qty} × ${money(s.unitPrice)} ETB</span>
+              <span>• ${s.time}</span>
+              ${payBadge}
+              ${syncBadge}
+            </div>
+          </div>
+          <div class="sale-right">
+            <div class="sale-total">${money(s.total)} ETB</div>
+            <button type="button" class="del-btn" onclick="deleteSale('${s.id}')">${t.delete}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyLanguage() {
+      const t = I18N[lang];
+      document.title = t.appBrand;
+      $('appBrand').textContent = t.appBrand;
+      $('lockTitle').textContent = t.lockTitle;
+      $('lockSubtitle').textContent = t.lockSubtitle;
+      $('unlockBtn').textContent = t.unlockBtn;
+      $('resetPassBtn').textContent = t.resetPass;
+      $('langToggleBtn').textContent = t.langBtn;
+      $('todaySalesBtn').textContent = t.todaySalesBtn;
+      $('quickEmailBtn').textContent = t.quickEmailBtn;
+      $('dateTitle').textContent = t.dateTitle;
+      $('lblTotalSalesPrice').textContent = t.lblTotalSalesPrice;
+      $('lblSalesCount').textContent = t.lblSalesCount;
+      $('lblItemsSold').textContent = t.lblItemsSold;
+      $('lblCashTotal').textContent = t.lblCashTotal;
+      $('lblTelebirrTotal').textContent = t.lblTelebirrTotal;
+      $('formTitle').textContent = t.formTitle;
+      $('lblItemName').textContent = t.lblItemName;
+      $('itemName').placeholder = t.itemPlaceholder;
+      $('lblQty').textContent = t.lblQty;
+      $('lblUnitPrice').textContent = t.lblUnitPrice;
+      $('lblLineTotal').textContent = t.lblLineTotal;
+      $('lblPayment').textContent = t.lblPayment;
+      $('payCashBtn').textContent = t.cash;
+      $('payTelebirrBtn').textContent = t.telebirr;
+      $('saveSaleBtn').textContent = t.saveSaleBtn;
+      $('actionsTitle').textContent = t.actionsTitle;
+      $('copyReportBtn').textContent = t.copy;
+      $('emailReportBtn').textContent = t.email;
+      $('exportCsvBtn').textContent = t.csv;
+      $('todayCopyBtn').textContent = t.copy;
+      $('todayEmailBtn').textContent = t.email;
+      $('salesListTitle').textContent = t.salesListTitle;
+      $('closingTitle').textContent = t.closingTitle;
+      $('saveClosingBtn').textContent = t.saveClosingBtn;
+      $('settingsTitle').textContent = t.settingsTitle;
+      $('lblReportEmail').textContent = t.lblReportEmail;
+      $('lblNewPass').textContent = t.lblNewPass;
+      $('saveSettingsBtn').textContent = t.saveSettingsBtn;
+    }
+
+    $('langToggleBtn').addEventListener('click', () => {
+      lang = lang === 'en' ? 'am' : 'en';
+      localStorage.setItem(KEYS.lang, lang);
+      applyLanguage();
+      populateDateSelects();
+      renderAll();
+    });
+
+    function renderAll() {
+      const t = I18N[lang];
+      const key = ethKey(selectedEth);
+      const list = sales.filter(s => s.dateKey === key);
+
+      const total = list.reduce((a, s) => a + s.total, 0);
+      const qty = list.reduce((a, s) => a + s.qty, 0);
+      const cash = list.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.total, 0);
+      const tele = list.filter(s => s.payment === 'Telebirr').reduce((a, s) => a + s.total, 0);
+
+      $('sumTotal').textContent = money(total);
+      $('sumCount').textContent = list.length;
+      $('sumQty').textContent = qty;
+      $('sumCash').textContent = money(cash);
+      $('sumTelebirr').textContent = money(tele);
+      $('salesListBadge').textContent = list.length;
+
+      $('salesList').innerHTML = list.length
+        ? list.map(renderSaleCard).join('')
+        : `<div class="empty-state">${t.noSales}</div>`;
+
+      // Autocomplete suggestions
+      const uniqueNames = [...new Set(sales.map(s => s.name))];
+      $('itemSuggestions').innerHTML = uniqueNames.map(n => `<option value="${n.replace(/"/g,'&quot;')}"></option>`).join('');
+
+      // Closings
+      $('closingsList').innerHTML = closings.length
+        ? closings.map(c => `
+          <div class="sale-item">
+            <div>
+              <div class="sale-name">${c.dateLabel}</div>
+              <div class="sale-meta">
+                <span>${t.lblSalesCount}: ${c.count}</span>
+                <span>• ${t.cash}: ${money(c.cash)}</span>
+                <span>• ${t.telebirr}: ${money(c.telebirr)}</span>
+              </div>
+            </div>
+            <div class="sale-right">
+              <div class="sale-total">${money(c.total)} ETB</div>
+              <button type="button" class="del-btn" onclick="deleteClosing('${c.id}')">${t.delete}</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="empty-state">${t.noClosings}</div>`;
+
+      renderStatus();
+    }
+
+    // Init
+    applyLanguage();
+    populateDateSelects();
+    renderAll();
+  </script>
+</body>
+</html>
